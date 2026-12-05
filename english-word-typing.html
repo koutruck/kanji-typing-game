@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英単語タイピング</title>
+<style>
+:root{color-scheme:dark;--panel:#1b2940;--accent:#66e3c4;--text:#f4f7fb;--muted:#aab8cc;--bad:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#101827,#172b3d);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;min-height:100vh;padding:20px}
+main{max-width:850px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:8px 0}.sub,.small{color:var(--muted)}.sub{margin-top:0}
+.panel{background:var(--panel);border:1px solid #31435e;border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 12px 32px #0003}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#111d30;border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:1.5rem;color:var(--accent);font-variant-numeric:tabular-nums}.stat span{font-size:.85rem;color:var(--muted)}
+.prompt{font-size:clamp(2.3rem,8vw,4rem);font-weight:850;text-align:center;margin:25px 0 12px;min-height:1.4em}
+#typed{font-size:clamp(1.5rem,5vw,2.2rem);text-align:center;min-height:1.5em;letter-spacing:.12em;color:var(--accent);overflow-wrap:anywhere}
+input,select{width:100%;padding:15px 16px;border-radius:12px;border:2px solid #435873;background:#0e1929;color:white;font-size:1.1rem;outline:none}input:focus,select:focus{border-color:var(--accent)}input:disabled{opacity:.5}
+button{border:0;border-radius:12px;padding:12px 18px;font-weight:750;font-size:1rem;cursor:pointer;background:var(--accent);color:#102332}button.secondary{background:#344760;color:white}
+.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.message{text-align:center;min-height:1.5em;color:var(--muted)}.message.bad{color:var(--bad)}.message.good{color:var(--accent)}
+ol{padding-left:28px}li{padding:6px 0;border-bottom:1px solid #34445a}.hidden{display:none!important}
+.nameRow{display:flex;gap:8px;flex-wrap:wrap}.nameRow input{flex:1;min-width:160px}
+kbd{background:#344760;padding:2px 7px;border-radius:5px}.resultGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.resultItem{background:#111d30;border-radius:12px;padding:12px}.resultItem b{display:block;font-size:1.35rem;color:var(--accent)}.resultItem span{font-size:.85rem;color:var(--muted)}
+.level{max-width:240px;margin:12px auto 0;display:flex;gap:8px;align-items:center}.level select{padding:9px}
+@media(max-width:560px){body{padding:12px}.panel{padding:15px}.stats{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><main>
+<div class="top"><div><h1>🌍 英単語タイピング</h1><p class="sub">日本語を見て、英単語のスペルを入力！60秒チャレンジ</p></div><div class="small">リトライ：<kbd>Esc</kbd></div></div>
+<section class="panel">
+<div class="level"><label for="grade">学年</label><select id="grade"><option value="all">中1〜中3</option><option value="1">中学1年</option><option value="2">中学2年</option><option value="3">中学3年</option></select></div>
+<div class="stats"><div class="stat"><b id="time">60</b><span>残り秒数</span></div><div class="stat"><b id="score">0</b><span>スコア</span></div><div class="stat"><b id="words">0</b><span>正解した単語</span></div><div class="stat"><b id="accuracy">100%</b><span>正確率</span></div></div>
+<div class="prompt" id="word">スタートを押そう！</div><div id="typed" aria-live="polite"></div>
+<input id="answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに英単語を入力" disabled>
+<p class="message" id="message">「スタート」でゲーム開始！</p>
+<div class="controls"><button id="start">スタート</button><button class="secondary" id="retry">リトライ</button><button class="secondary" id="showRanking">ランキング</button></div>
+<p class="small">最初は日本語だけが表示されます。正解の英単語は入力前には表示されません。正解音・ミス音あり。</p>
+</section>
+<section class="panel hidden" id="result"><h2>🎉 結果発表</h2><div class="resultGrid">
+<div class="resultItem"><b id="finalScore">0</b><span>スコア</span></div><div class="resultItem"><b id="finalWords">0</b><span>正解した単語</span></div><div class="resultItem"><b id="finalKeys">0</b><span>正しく打てたキー</span></div><div class="resultItem"><b id="finalMiss">0</b><span>ミスした回数</span></div><div class="resultItem"><b id="finalAccuracy">100%</b><span>正確率</span></div><div class="resultItem"><b id="finalSpeed">0</b><span>1分あたりの正解キー数</span></div>
+</div><p>ランキングに名前を登録しよう（この端末内に保存されます）。</p><div class="nameRow"><input id="playerName" maxlength="12" placeholder="名前（12文字まで）"><button id="saveScore">登録</button></div><p class="message" id="saveMessage"></p></section>
+<section class="panel hidden" id="ranking"><div class="top"><h2>🏆 ランキング TOP 10</h2><button class="secondary" id="closeRanking">閉じる</button></div><ol id="rankingList"></ol><p class="small">ランキングはこのブラウザ・端末内に保存されます。</p><button class="secondary" id="clearRanking">ランキングを消去</button></section>
+</main>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id);
+// 東京書籍 NEW HORIZON の「本文Word List 単語一覧」に掲載された語から選んだ練習用セット。
+// 学年は公式の学年別指定ではなく、難易度をもとにした目安です。
+const words=[
+["〜です／1つの","a",1],["できる","able",1],["〜について","about",1],["後で","after",1],["午後","afternoon",1],["再び","again",1],["年齢","age",1],["〜に賛成する","agree",1],["空気","air",1],["動物","animal",1],["リンゴ","apple",1],["美しい","beautiful",1],["大きい","big",1],["本","book",1],["朝食","breakfast",1],["バス","bus",1],["忙しい","busy",1],["買う","buy",1],["呼ぶ","call",1],["猫","cat",1],["来る","come",1],["国","country",1],["かわいい","cute",1],["日","day",1],["机","desk",1],["夕食","dinner",1],["飲む","drink",1],["食べる","eat",1],["家族","family",1],["有名な","famous",1],["好きな","favorite",1],["友達","friend",1],["ゲーム","game",1],["行く","go",1],["良い","good",1],["幸せな","happy",1],["持っている","have",1],["家","house",1],["知っている","know",1],["好きである","like",1],
+["活動","activity",2],["〜の間","among",2],["到着する","arrive",2],["借りる","borrow",2],["建物","building",2],["文化","culture",2],["決める","decide",2],["難しい","difficult",2],["楽しむ","enjoy",2],["経験","experience",2],["未来","future",2],["重要な","important",2],["興味","interest",2],["旅行","journey",2],["言語","language",2],["地元の","local",2],["意味","meaning",2],["必要な","necessary",2],["機会","opportunity",2],["可能な","possible",2],
+["能力","ability",3],["受け入れる","accept",3],["利用できる","accessible",3],["行動","action",3],["実際に","actually",3],["調整する","adjust",3],["利点","advantage",3],["冒険","adventure",3],["助言","advice",3],["〜によると","according",3],["活動","activity",3],["大人","adult",3],["海外へ","abroad",3],["恐れている","afraid",3],["反対する","against",3],["空港","airport",3],["古代の","ancient",3],["芸術","art",3],["利用可能な","available",3],["環境","environment",3],["政府","government",3],["歴史","history",3],["情報","information",3],["問題","problem",3],["社会","society",3]
+];
+let active=false,timeLeft=60,score=0,correctKeys=0,misses=0,completed=0,totalKeys=0,current=null,typed="",timer=null,startedAt=0,audioCtx=null,pool=[];
+function beep(ok){try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();const n=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=ok?"sine":"triangle";o.frequency.setValueAtTime(ok?880:190,n);if(ok)o.frequency.exponentialRampToValueAtTime(1175,n+.1);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(ok?.24:.28,n+.012);g.gain.exponentialRampToValueAtTime(.0001,n+(ok?.19:.28));o.connect(g);g.connect(audioCtx.destination);o.start(n);o.stop(n+(ok?.2:.29));}catch(e){}}
+function makePool(){const g=$("grade").value;pool=words.filter(w=>g==="all"||String(w[2])===g);if(!pool.length)pool=words}
+function pick(){let next;do{next=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&next===current);current=next;typed="";$("word").textContent=current[0];$("typed").textContent=""}
+function update(){$("time").textContent=timeLeft;$("score").textContent=score;$("words").textContent=completed;$("accuracy").textContent=(totalKeys?Math.round(correctKeys/totalKeys*100):100)+"%"}
+function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+function start(){stopTimer();makePool();active=true;timeLeft=60;score=0;correctKeys=0;misses=0;completed=0;totalKeys=0;startedAt=Date.now();current=null;$("result").classList.add("hidden");$("ranking").classList.add("hidden");$("answer").disabled=false;$("answer").value="";$("answer").focus();$("message").textContent="スタート！";$("message").className="message good";pick();update();$("start").disabled=true;$("start").textContent="プレイ中…";timer=setInterval(()=>{timeLeft--;update();if(timeLeft<=0)finish()},1000)}
+function finish(){if(!active)return;active=false;stopTimer();$("answer").disabled=true;$("start").disabled=false;$("start").textContent="もう一度スタート";const accuracy=totalKeys?Math.round(correctKeys/totalKeys*100):100,elapsed=Math.max(1,(Date.now()-startedAt)/60000),speed=Math.round(correctKeys/elapsed);$("finalScore").textContent=score;$("finalWords").textContent=completed;$("finalKeys").textContent=correctKeys;$("finalMiss").textContent=misses;$("finalAccuracy").textContent=accuracy+"%";$("finalSpeed").textContent=speed;$("result").classList.remove("hidden");$("saveMessage").textContent="";$("message").textContent="終了！結果を確認してね。";$("message").className="message good"}
+function typeKey(ch){if(!active||!current)return;const target=current[1];totalKeys++;if(target.startsWith(typed+ch)){typed+=ch;$("typed").textContent=typed;if(typed===target){correctKeys+=target.length;completed++;score+=10;beep(true);$("message").textContent="正解！ +10点";$("message").className="message good";pick()}else{$("message").textContent="";$("message").className="message"}}else{misses++;beep(false);$("message").textContent="ミス！正しく入力できたところから続けよう";$("message").className="message bad"}update()}
+$("answer").addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();start();return}if(e.key==="Backspace"||e.key==="Enter"){e.preventDefault();return}if(e.key.length===1&&/^[a-zA-Z -]$/.test(e.key)){e.preventDefault();typeKey(e.key.toLowerCase())}});
+$("answer").addEventListener("input",()=>$("answer").value="");
+function getScores(){try{return JSON.parse(localStorage.getItem("englishWordTypingRank")||"[]")}catch(e){return []}}
+function showRanking(){const list=getScores().sort((a,b)=>b.score-a.score).slice(0,10);$("rankingList").innerHTML="";if(!list.length){const li=document.createElement("li");li.textContent="まだ記録がありません。";$("rankingList").appendChild(li)}list.forEach((r,i)=>{const li=document.createElement("li");li.textContent=`${i+1}位　${r.name} — ${r.score}点（正解 ${r.words}語・ミス ${r.misses}回）`;$("rankingList").appendChild(li)});$("ranking").classList.remove("hidden")}
+$("start").onclick=()=>{if(!active)start()};$("retry").onclick=start;$("showRanking").onclick=showRanking;$("closeRanking").onclick=()=>$("ranking").classList.add("hidden");
+$("saveScore").onclick=()=>{const name=$("playerName").value.trim().slice(0,12)||"ななし",accuracy=totalKeys?Math.round(correctKeys/totalKeys*100):100,list=getScores();list.push({name,score,words:completed,misses,accuracy,date:Date.now()});list.sort((a,b)=>b.score-a.score);localStorage.setItem("englishWordTypingRank",JSON.stringify(list.slice(0,10)));$("saveMessage").textContent="ランキングに登録したよ！";showRanking()};
+$("clearRanking").onclick=()=>{if(confirm("ランキングをすべて消去しますか？")){localStorage.removeItem("englishWordTypingRank");showRanking()}};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();start()}});update();
+})();
+</script></body></html>
