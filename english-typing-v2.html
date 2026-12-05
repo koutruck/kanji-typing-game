@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英語タイピング V2 🌍</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;color:#30251b;background:#fff8ec}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px}
+#app{width:min(720px,100%);background:#fff;border:2px solid #f1d7b5;border-radius:22px;padding:clamp(16px,4vw,28px);box-shadow:0 12px 35px #8b5e2720}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}.brand{font-weight:900;font-size:clamp(20px,5vw,28px)}.tag{font-size:12px;color:#92765b}
+.screen{display:none}.screen.active{display:flex;flex-direction:column;gap:14px}
+.panel{background:#fff8ef;border:1px solid #f0ddc5;border-radius:16px;padding:16px}
+.center{text-align:center}.sushi{font-size:48px}.muted{color:#927f6c;font-size:14px}
+button{border:0;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:800;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.primary{background:#f0a343;color:#39230b}.secondary{background:#f6eadb;color:#593c20;border:1px solid #e9d3b8}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{text-align:center}.stat small{display:block;color:#947c62}.stat strong{font-size:25px}
+.kanji{font-size:clamp(42px,10vw,68px);font-weight:900;line-height:1.35;letter-spacing:.02em;overflow-wrap:anywhere}.ruby{min-height:25px;color:#9b7957;font-size:17px}
+input{width:100%;padding:15px;border:2px solid #e6caa8;border-radius:12px;font-size:22px;outline:none}input:focus{border-color:#e99b3c}
+.row{display:flex;gap:10px}.row>*{flex:1}.bar{height:9px;background:#f1e5d6;border-radius:20px;overflow:hidden}.bar>div{height:100%;width:0;background:#e99b3c;transition:width .12s}
+#message{min-height:24px;font-weight:700;color:#846341}.rankrow{display:flex;justify-content:space-between;gap:12px;padding:12px;border-radius:10px;background:#fff;border:1px solid #f0e1cf}.foot{font-size:12px;color:#998675;text-align:center}
+@media(max-width:420px){.grid{gap:5px}.stat strong{font-size:21px}.panel{padding:12px}}
+</style></head><body><main id="app">
+<header><div class="brand">🌍 英語タイピング V2</div><div class="tag">日本語 → 英単語</div></header>
+<section id="home" class="screen active">
+ <div class="panel center"><div class="sushi">🌍 🔤 ✨</div><h1>英語タイピング V2へようこそ！</h1><p class="muted">日本語の意味を見て、英単語を入力しよう！</p>
+ <div class="grid"><div class="panel stat"><small>制限時間</small><strong>70秒</strong></div><div class="panel stat"><small>正解</small><strong>+100点</strong></div><div class="panel stat"><small>ランキング</small><strong>TOP10</strong></div></div></div>
+ <button id="start" class="primary">🌍 スタート！</button><button id="homeRank" class="secondary">🏆 ランキングを見る</button>
+</section>
+<section id="difficulty" class="screen">
+ <div class="panel center"><div class="sushi">🎚️</div><h1>難易度を選ぼう！</h1><p class="muted">好きな難しさを選んでね。</p></div>
+ <button class="primary difficulty" data-level="easy">🌱 かんたん <small>・基本の単語</small></button>
+ <button class="primary difficulty" data-level="normal">🌍 ふつう <small>・おすすめ</small></button>
+ <button class="primary difficulty" data-level="hard">🔥 むずかしい <small>・チャレンジ</small></button>
+ <button id="difficultyBack" class="secondary">タイトルに戻る</button>
+</section>
+<section id="ready" class="screen"><div class="panel center"><div class="sushi">🌍</div><h1 id="readyTitle">準備はいい？</h1><p id="readyDescription" class="muted">選んだ難易度でスタートするよ！</p><div class="panel"><b id="readyLevel">ふつう</b></div><p class="muted">キーボードの <b>Enter</b> キーを押すとスタート！</p><button id="readyStart" class="primary">Enterキーでスタート</button><button id="readyBack" class="secondary">難易度を選び直す</button></div></section>
+<section id="countdown" class="screen"><div class="panel center" style="padding:40px 12px"><div class="sushi">🌍</div><h1 id="countText" style="font-size:clamp(42px,12vw,76px)">よーい！</h1><p class="muted">準備してね！</p></div></section>
+<section id="play" class="screen">
+ <div class="grid"><div class="panel stat"><small>残り時間</small><strong id="time">70</strong></div><div class="panel stat"><small>スコア</small><strong id="score">0</strong></div><div class="panel stat"><small>正解数</small><strong id="correct">0</strong></div></div>
+ <div class="panel center"><div class="muted">次の日本語を英語にしよう！</div><div id="furigana" class="ruby"></div><div id="word" class="kanji">りんご</div><div id="endOverlay" class="kanji" style="display:none;color:#e47722">終了！</div><div class="muted">英単語を入力</div><div class="bar"><div id="progress"></div></div>
+ <div style="margin-top:12px;text-align:left;font-size:13px;font-weight:700">ノーミスボーナス：<span id="streakLabel">0 / 150文字</span></div>
+ <div style="position:relative;margin-top:5px;padding-bottom:22px"><div class="bar"><div id="streakProgress"></div></div><span style="position:absolute;left:33.333%;top:12px;transform:translateX(-50%);font-size:11px;color:#b66a18;font-weight:700">＋5秒</span><span style="position:absolute;left:66.666%;top:12px;transform:translateX(-50%);font-size:11px;color:#b66a18;font-weight:700">＋10秒</span><span style="position:absolute;right:0;top:12px;font-size:11px;color:#b66a18;font-weight:700">＋15秒</span></div><div id="typed" style="min-height:25px;font-weight:700"></div></div>
+ <div class="panel"><label for="answer"><b>⌨️ 英単語入力</b></label><input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに英単語を入力"><p class="muted">Enter：答えを表示 ／ ESC：リトライ</p><div id="message" aria-live="polite">スタート！</div><button id="finish" class="secondary" disabled>残り5秒で終了できるよ</button></div>
+ <button id="playRank" class="secondary">🏆 ランキングを見る</button>
+</section>
+<section id="result" class="screen"><div class="panel center"><div class="sushi">🏆</div><h1>結果発表！</h1><p class="muted">今回の成績</p><div id="finalScore" class="kanji">0点</div><div class="grid"><div class="panel stat"><small>正解数</small><strong id="finalCorrect">0</strong></div><div class="panel stat"><small>ミス数</small><strong id="finalMiss">0</strong></div><div class="panel stat"><small>時間</small><strong>70秒</strong></div></div></div><button id="again" class="primary">🔄 もう一度タイピング</button><button id="resultRank" class="secondary">🏆 ランキングを見る</button><button id="resultHome" class="secondary">タイトルに戻る</button></section>
+<section id="ranking" class="screen"><div class="panel center"><div class="sushi">🏆</div><h1>ランキング TOP10</h1><p class="muted">このブラウザに保存された記録</p></div><div id="rankList" class="panel"></div><button id="rankBack" class="primary">タイピング画面に戻る</button><button id="rankHome" class="secondary">タイトルに戻る</button></section>
+<p class="foot">スコアはこのブラウザの端末内に保存されます。</p></main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const questions=[
+['りんご','apple',1],['できる','able',1],['〜について','about',1],['後で','after',1],['午後','afternoon',1],['再び','again',1],['年齢','age',1],['賛成する','agree',1],['空気','air',1],['動物','animal',1],['美しい','beautiful',1],['大きい','big',1],['本','book',1],['朝食','breakfast',1],['バス','bus',1],['忙しい','busy',1],['買う','buy',1],['呼ぶ','call',1],['猫','cat',1],['来る','come',1],['国','country',1],['かわいい','cute',1],['日','day',1],['机','desk',1],['夕食','dinner',1],['飲む','drink',1],['食べる','eat',1],['家族','family',1],['有名な','famous',1],['お気に入りの','favorite',1],['友達','friend',1],['ゲーム','game',1],['行く','go',1],['良い','good',1],['幸せな','happy',1],['持っている','have',1],['家','house',1],['知っている','know',1],['好きである','like',1],
+['活動','activity',2],['〜の間','among',2],['到着する','arrive',2],['借りる','borrow',2],['建物','building',2],['文化','culture',2],['決める','decide',2],['難しい','difficult',2],['楽しむ','enjoy',2],['経験','experience',2],['未来','future',2],['重要な','important',2],['興味','interest',2],['旅行','journey',2],['言語','language',2],['地元の','local',2],['意味','meaning',2],['必要な','necessary',2],['機会','opportunity',2],['可能な','possible',2],
+['能力','ability',3],['受け入れる','accept',3],['利用できる','accessible',3],['行動','action',3],['実際に','actually',3],['調整する','adjust',3],['利点','advantage',3],['冒険','adventure',3],['助言','advice',3],['〜によると','according',3],['大人','adult',3],['海外へ','abroad',3],['恐れている','afraid',3],['反対する','against',3],['空港','airport',3],['古代の','ancient',3],['芸術','art',3],['利用可能な','available',3],['環境','environment',3],['政府','government',3],['歴史','history',3],['情報','information',3],['問題','problem',3],['社会','society',3]
+];
+let screen='home',time=70,score=0,correct=0,miss=0,current=null,deck=[],timer=null,countTimer=null,shown=false,locked=false,difficulty='normal',duration=70;
+let noMissChars=0,bonusStage=0,lastCountedValue='';
+function view(name){screen=name;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===name));}
+function audio(freq,duration=.065,type='square',volume=.035){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=audio.ctx||(audio.ctx=new C());if(ctx.state==='suspended')ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(volume,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+duration)}catch(e){}}
+function tapSound(){audio(510,.035,'square',.018)}
+function goodSound(){audio(820,.11,'sine',.06);setTimeout(()=>audio(1100,.13,'sine',.045),75)}
+function bonusSound(){audio(880,.12,'sine',.07);setTimeout(()=>audio(1175,.16,'sine',.065),95);setTimeout(()=>audio(1568,.24,'sine',.06),210)}
+function countdownSound(final=false){if(final){audio(1046,.48,'sine',.075);setTimeout(()=>audio(1568,.34,'sine',.055),180)}else audio(520,.16,'sine',.065)}
+function badSound(){audio(170,.16,'sawtooth',.045)}
+function finishBeep(){audio(880,.14,'square',.055);setTimeout(()=>audio(880,.48,'square',.055),220)}
+let musicTimer=null,musicStep=0,musicMode='';
+function stopMusic(){if(musicTimer)clearInterval(musicTimer);musicTimer=null;musicMode='';}
+function musicNote(freq,duration,volume=.018){audio(freq,duration,'sine',volume)}
+function startMusic(mode){if(musicMode===mode&&musicTimer)return;stopMusic();musicMode=mode;musicStep=0;const menu=[392,494,587,494,440,523,659,523,392,494,587,659,587,494,440,494],game=[523,659,784,659,587,740,880,740,523,659,784,988,880,784,659,587],notes=mode==='menu'?menu:game,interval=mode==='menu'?420:245;const play=()=>{const f=notes[musicStep%notes.length];musicNote(f,mode==='menu'?.22:.13,mode==='menu'?.014:.012);if(mode==='game'&&musicStep%4===0)musicNote(f/2,.11,.009);musicStep++};play();musicTimer=setInterval(play,interval)}
+function updateStreakUI(){$('streakProgress').style.width=(noMissChars/150*100)+'%';$('streakLabel').textContent=noMissChars+' / 150文字'}
+function countCleanLetters(value){const added=Math.max(0,value.length-lastCountedValue.length);if(added>0){noMissChars+=added;while(bonusStage<3&&noMissChars>=(bonusStage+1)*50){const bonus=[5,10,15][bonusStage];time+=bonus;bonusSound();$('time').textContent=time;$('message').textContent='✨ ノーミスボーナス！ ＋'+bonus+'秒！';goodSound();bonusStage++;if(bonusStage===3){noMissChars=0;bonusStage=0}}updateStreakUI()}lastCountedValue=value}
+function resetStreak(){noMissChars=0;bonusStage=0;lastCountedValue='';updateStreakUI()}
+function pick(){lastCountedValue='';if(!deck.length){let source=questions.filter(q=>difficulty==='easy'?q[2]===1:difficulty==='hard'?q[2]===3:true);deck=source.slice().sort(()=>Math.random()-.5)}current=deck.pop();shown=false;$('word').textContent=current[0];$('furigana').textContent='';$('answer').value='';$('answer').disabled=false;$('typed').textContent='';$('progress').style.width='0%';$('answer').focus()}
+function prepareGame(){$('furigana').style.display='';$('word').style.display='';$('endOverlay').style.display='none';clearInterval(timer);clearTimeout(countTimer);time=duration;score=0;correct=0;miss=0;locked=false;deck=[];resetStreak();$('time').textContent=time;$('score').textContent=score;$('correct').textContent=correct;$('finish').disabled=true;$('finish').textContent='残り5秒で終了できるよ';$('message').textContent='スタート！';pick();view('ready')}
+function startCountdown(){if(screen!=='ready')return;clearTimeout(countTimer);stopMusic();view('countdown');$('countText').textContent='よーい！';countTimer=setTimeout(()=>{$('countText').textContent='3';countdownSound();countTimer=setTimeout(()=>{$('countText').textContent='2';countdownSound();countTimer=setTimeout(()=>{$('countText').textContent='1';countdownSound();countTimer=setTimeout(()=>{countdownSound(true);view('play');startMusic('game');$('answer').focus();timer=setInterval(()=>{if(screen!=='play')return;time--;$('time').textContent=time;if(time<=5){$('finish').disabled=false;$('finish').textContent='ここで終了する'}if(time<=0)end()},1000)},700)},700)},700)},500)}
+function restartToReady(){clearInterval(timer);clearTimeout(countTimer);locked=true;startMusic('menu');prepareGame()}
+function chooseDifficulty(level){difficulty=level;duration=70;$('readyLevel').textContent=level==='easy'?'🌱 かんたん（70秒）':level==='hard'?'🔥 むずかしい（70秒）':'🌍 ふつう（70秒）';$('readyTitle').textContent='準備はいい？';$('readyDescription').textContent='「よーい！」のあとにタイピングが始まるよ！';prepareGame()}
+function next(){score+=100;correct++;$('score').textContent=score;$('correct').textContent=correct;$('message').textContent='✨ 正解！ +100点';goodSound();pick()}
+function inputChanged(){if(screen!=='play'||locked)return;const el=$('answer');let value=el.value.toLowerCase().replace(/[^a-z]/g,'');if(el.value!==value)el.value=value;const target=current[1];if(value===target){countCleanLetters(value);next();return}if(target.startsWith(value)){countCleanLetters(value);$('typed').textContent=value;$('progress').style.width=Math.min(100,value.length/target.length*100)+'%';$('message').textContent='入力中…';return}if(value.length){miss++;resetStreak();badSound();el.value=value.slice(0,-1);lastCountedValue=el.value;$('typed').textContent=el.value;$('progress').style.width=Math.min(100,el.value.length/target.length*100)+'%';$('message').textContent='❌ もう一度！'}}
+function end(){if(screen!=='play')return;clearInterval(timer);stopMusic();locked=true;$('answer').disabled=true;$('message').textContent='終了！';save();$('furigana').style.display='none';$('word').style.display='none';$('endOverlay').style.display='block';finishBeep();setTimeout(()=>{$('finalScore').textContent=score+'点';$('finalCorrect').textContent=correct;$('finalMiss').textContent=miss;view('result');setTimeout(()=>{if(screen==='result')startMusic('menu')},2600)},1900)}
+function save(){try{let arr=JSON.parse(localStorage.getItem('englishTypingV2Ranks')||'[]');arr.push({score,correct,date:new Date().toLocaleDateString('ja-JP')});arr.sort((a,b)=>b.score-a.score);localStorage.setItem('englishTypingV2Ranks',JSON.stringify(arr.slice(0,10)))}catch(e){}}
+function ranks(){let arr=[];try{arr=JSON.parse(localStorage.getItem('englishTypingV2Ranks')||'[]')}catch(e){}const box=$('rankList');box.innerHTML='';if(!arr.length){box.textContent='まだ記録がありません。タイピングに挑戦しよう！';return}arr.forEach((r,i)=>{const row=document.createElement('div');row.className='rankrow';const left=document.createElement('b');left.textContent=['🥇','🥈','🥉'][i]||`${i+1}位`;const right=document.createElement('span');right.textContent=`${r.score}点　${r.correct}問　${r.date}`;row.append(left,right);box.append(row)})}
+function showRanks(){ranks();view('ranking')}
+$('start').onclick=()=>{startMusic('menu');view('difficulty')};
+document.querySelectorAll('.difficulty').forEach(b=>b.addEventListener('click',()=>chooseDifficulty(b.dataset.level)));
+$('difficultyBack').onclick=()=>view('home');$('readyStart').onclick=startCountdown;$('readyBack').onclick=()=>view('difficulty');
+$('again').onclick=()=>{startMusic('menu');prepareGame();startCountdown()};
+$('finish').onclick=()=>{if(time<=5)end()};
+$('homeRank').onclick=showRanks;$('playRank').onclick=showRanks;$('resultRank').onclick=showRanks;
+$('rankBack').onclick=()=>{if(screen==='ranking')view('play')};$('rankHome').onclick=()=>{stopMusic();view('home')};$('resultHome').onclick=()=>{stopMusic();view('home')};
+$('answer').addEventListener('input',()=>{if($('answer').value.length)tapSound();inputChanged()});
+$('answer').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(screen==='play'&&current){shown=!shown;$('furigana').textContent=shown?'答え：'+current[1]:''}}if(e.key==='Escape'){e.preventDefault();if(screen==='play')restartToReady()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&screen==='play'){e.preventDefault();restartToReady()}if(e.key==='Enter'&&screen==='ready'){e.preventDefault();startCountdown()}});
+})();
+</script></body></html>
